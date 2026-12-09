@@ -436,8 +436,17 @@ class CamWiseEventHandler:
             if self.entry.data.get("pairing_token"):
                 from homeassistant.helpers import entity_registry as er
                 registry = er.async_get(self.hass)
+                cameras = self.hass.states.async_all("camera")
+                ring_recording_sources = {}
+                for state in cameras:
+                    row = registry.async_get(state.entity_id)
+                    if row and row.platform == "ring" and row.device_id and (
+                        row.translation_key == "last_recording"
+                        or (state.attributes.get("video_url") and state.attributes.get("last_video_id") is not None)
+                    ):
+                        ring_recording_sources.setdefault(row.device_id, set()).add(state.entity_id)
                 catalog = []
-                for state in self.hass.states.async_all("camera"):
+                for state in cameras:
                     registered = registry.async_get(state.entity_id)
                     device = registered.device_id if registered else None
                     related = [s for s in self.hass.states.async_all() if device and
@@ -446,7 +455,12 @@ class CamWiseEventHandler:
                         (s.attributes.get("device_class") == "motion" or "motion" in s.entity_id)), "")
                     ding = next((s.entity_id for s in related if s.domain in {"event", "binary_sensor"} and
                         any(word in s.entity_id for word in ("ding", "doorbell"))), "")
+                    recording_sources = (
+                        ring_recording_sources.get(device, set())
+                        if registered and registered.platform == "ring" else set()
+                    )
                     catalog.append({"entity_id": state.entity_id,
+                        "hide_from_camera_picker": len(recording_sources) == 1 and state.entity_id not in recording_sources,
                         "name": str(state.attributes.get("friendly_name") or state.entity_id)[:120],
                         "motion": motion, "ding": ding,
                         "recording": bool(state.attributes.get("video_url") and state.attributes.get("last_video_id"))})
