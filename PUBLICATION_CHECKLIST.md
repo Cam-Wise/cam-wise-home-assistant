@@ -1,5 +1,21 @@
 # Cam-Wise release checklist
 
+## Regular v0.1.1 preparation (2026-12-10)
+
+- [x] Retain contract 2 and Ring/Reolink source gates from 44b335a.
+- [x] Align manifest/runtime/protocol fixture at 0.1.1; prepare user instructions
+  and [release notes](docs/release-notes-v0.1.1.md); exclude internal handoff.
+- [x] Local HA 2025.2.0/2026.10.1: 187 existing plus 3 Ring catalog tests each;
+  dependency checks/Ruff and full local Hassfest pass.
+- [ ] Owner approves public push/PR update; exact-head hosted HACS/Hassfest/HA pass.
+- [ ] Owner approves protected merge; repeat all required checks on exact merge SHA.
+- [ ] Owner approves immutable v0.1.1 tag and full regular GitHub release.
+- [ ] Actual HACS stable selection, fresh install and beta-to-regular upgrade
+  preserve entries/settings; recheck companion Desktop compatibility evidence.
+- [ ] Owner approves catalogue request after all preceding gates pass.
+
+Earlier preparation entries below are historical and do not describe v0.1.1.
+
 ## Regular v0.1.0 preparation (2026-10-17)
 
 - [x] Record signed Windows Desktop 0.1.23 beta functional E2E, including actual

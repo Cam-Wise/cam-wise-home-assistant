@@ -1,6 +1,34 @@
 # Compatibility evidence
 
-## Current recording candidate — 2026-10-30
+## Prepared regular v0.1.1 — 2026-12-10
+
+This section supersedes the older candidate/version/security statements below.
+The regular version is prepared locally, not published. It retains the recording
+contract-2 implementation from 44b335a; metadata changes do not relax any gate.
+Cam-Wise Desktop 0.1.24 beta is the published companion. Compared with the Desktop
+used for the recorded Ring physical acceptance, its recording adapter is unchanged;
+its pairing catalog forwards the new duplicate-picker hint. This is source-level
+compatibility evidence, not a new signed Desktop/HA live pairing measurement.
+
+- HA 2025.2.0/Python 3.13 and HA 2026.10.1/Python 3.14: existing 187 tests plus
+  three new Ring catalog cases pass on each version. Dependencies and Ruff pass.
+  The catalog cases cover zero/one/multiple recording sources and unchanged
+  pairing data/options; no physical camera is triggered.
+- Full local Hassfest passes with no invalid integrations. Hosted HACS/Hassfest
+  and HA checks currently cover PR #5's older 28bf688, not this local candidate.
+  Exact-source hosted checks must pass after an approved push and before merge.
+- Reuse the recorded Reolink/Ring physical evidence only within its actual scope;
+  no new all-camera/firmware claim follows. Contract 2 and the old-Reolink source
+  gate remain mandatory. No Windows operation was repeated in this preparation.
+- Local lifecycle/pairing tests preserve entries, mappings, options and entity IDs.
+  Historical HACS 2.0.5 installation covered v0.1.0-beta.1. Exact regular v0.1.1
+  HACS selection/install and actual beta-to-regular upgrade cannot be claimed
+  before that release exists and remain required before catalogue submission.
+
+HTTP is unencrypted; pairing is explicit and revocable. Legacy entries are not
+silently moved to the paired listener. See [installation](installation.md).
+
+## Historical recording candidate — 2026-10-30
 
 This section supersedes historical transport/security and recording claims below.
 The candidate remains 0.1.1b0, unpublished; it is not the prepared old v0.1.0.

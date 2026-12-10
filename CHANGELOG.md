@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1 — prepared 2026-12-10, not released
+
+- Prepare regular metadata for the existing paired contract-2 integration and
+  published Desktop 0.1.24 beta; no recording/pairing implementation changes.
+- Include the previously validated Ring duplicate-camera picker hint and add
+  zero/one/multiple-source regression checks preserving pairing data/options.
+- Update ordinary-user installation, pairing, Ring/Reolink and upgrade guidance.
+- Exclude the internal intake handoff from the distribution tree.
+- Local HA boundary tests and Hassfest pass; exact-source hosted validators and
+  real regular-tag HACS installation/upgrade remain publication gates.
+- Keep v0.1.0-beta.1 unchanged. See [prepared notes](docs/release-notes-v0.1.1.md).
+
 ## Unreleased compatibility repairs — 2026-10-29 (local only)
 
 - Convert Reolink device wall times with explicit historical DST rules; skip

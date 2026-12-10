@@ -1,137 +1,76 @@
-# Cam-Wise
+# Cam-Wise for Home Assistant
 
-Cam-Wise processes camera and doorbell media locally on your Windows PC and helps
-you review the results. Your images, recordings and AI processing stay in Cam-Wise.
-
-## What the Home Assistant integration does
-
-The integration forwards configured camera events from Home Assistant to Cam-Wise
-Desktop and shows processing status in Home Assistant. Desktop retrieves the media
-and handles local processing and Review. This integration does not add camera
-streams, supply AI models or replace your camera manufacturer's HA integration.
-
-The existing Desktop Home Assistant route can also work without HACS. If that
-route already works, keep it until you deliberately choose to switch event delivery.
-Installing HACS alone does not replace it or prevent duplicate triggers.
+Connect existing Home Assistant cameras to Cam-Wise Desktop for local processing
+and Review. Camera images, recordings, datasets and AI models remain local.
+The integration supplies status entities and explicitly authorized camera access;
+it does not add camera streams, create recordings or supply AI models.
 
 ## Requirements
 
-- Home Assistant 2025.2.0 or newer. The tested versions are 2025.2.0 and 2026.10.1.
-- Cam-Wise Desktop with local API version 1, a normally linked account and automatic
-  processing enabled for media processing.
-- A camera already available in Home Assistant, with suitable event and media entities.
-- A trusted, isolated local network when Home Assistant runs on another device.
-
-**Network security:** API 1 uses HTTP without authentication or encryption. Desktop
-LAN access is off by default and requires explicit consent. Do not expose it to the
-internet, public or guest networks. Restrict inbound access to the trusted HA host.
-The local test candidate adds explicit Desktop approval and revocable tokens;
-HTTP remains unencrypted. See [the pairing test contract](docs/api-contract.md#local-pairing-test-candidate-011b0).
+- Home Assistant 2025.2.0 or newer; tested boundaries: 2025.2.0 and 2026.10.1.
+- Cam-Wise Desktop **0.1.24 beta**, with recording contract **2**, for paired
+  automatic recording input. Desktop and integration versions are independent.
+- The manufacturer's integration working in HA and its required recording entitlement.
+- A trusted home network. Pairing needs explicit Desktop approval and is revocable.
+  HTTP is unencrypted: restrict access to intended hosts; no internet/guest access.
 
 ## Install with HACS
 
-1. Open **HACS > Custom repositories**.
-2. Add `https://github.com/Cam-Wise/cam-wise-home-assistant` as **Integration**.
-3. Download Cam-Wise and restart Home Assistant.
-4. Open **Settings > Devices & services > Add integration > Cam-Wise**.
+Regular **v0.1.1** is being prepared; it is not published yet. The available
+**v0.1.0-beta.1** is an older developer preview without the paired recording workflow.
+Do not select it as a substitute for this release. After v0.1.1 is published:
 
-Currently, the available tagged release is **v0.1.0-beta.1**; enable prerelease
-visibility in HACS to select it. This is a custom repository, not an integration
-in the default HACS catalogue. See [installation](docs/installation.md) for details.
+1. In **HACS > Custom repositories**, add
+   `https://github.com/Cam-Wise/cam-wise-home-assistant` as **Integration**.
+2. Download **v0.1.1**, then restart HA. Beta visibility is not needed for a regular
+   release. Official catalogue inclusion is a separate step.
+3. Open **Settings > Devices & services > Add integration > Cam-Wise**.
+4. In Desktop's Home Assistant settings, enable the connection on your trusted
+   network. Select its discovered installation in HA, compare the code and approve
+   it in Desktop. Use the displayed address/paired-listener port if discovery fails;
+   an HA container's `127.0.0.1` is not your Windows PC.
 
-## Connect to Cam-Wise Desktop
+See [installation and upgrades](docs/installation.md) and
+[compatibility](docs/compatibility.md) for evidence and limitations.
 
-Start Desktop under your normal Windows account and complete its normal account
-setup. Desktop selects that account's local storage automatically; you do not need
-to choose a Windows profile or move datasets.
+## Choose cameras and recordings
 
-For Home Assistant on another device, Desktop must first allow LAN access explicitly.
-The current controls are under the Desktop Home Assistant network settings, in the
-advanced LAN/firewall section. Restart Desktop after changing its LAN binding.
-Enabling LAN alone does not configure or verify the Windows firewall.
+1. Keep the manufacturer's camera integration connected in HA.
+2. Choose **Configure > Choose other entities > Cameras for recorded videos** in
+   the Cam-Wise HA integration to authorize cameras.
+3. In Desktop, select the authorized HA camera and check its recording metadata.
+   Enable automatic reception only when you intend to process recordings.
+4. Choose the active model in Desktop. Accepted input is not a guaranteed detection
+   or Review item: check Background Tasks and the processing result.
 
-When discovery is available, confirm the intended Cam-Wise installation in Home
-Assistant. Check its displayed environment: a **worktest** entry is a separate test
-installation. If discovery fails, use the Desktop hostname/IP and API port as the
-manual fallback. The installed Desktop normally uses port 8000. Do not use a test
-instance's address for your normal installation.
+**Ring:** keep both Live view and Last recording authorized for the same doorbell.
+When one Last recording source is known, Desktop hides the duplicate Live view
+picker choice. Live view still provides needed authorization; do not remove it
+because it is hidden. Missing availability or HTTP 403 requires checking HA access
+and the Ring recording entitlement, not repeated triggers.
 
-Direct LAN discovery has not yet been verified end to end with the signed Windows
-app. Existing signed Windows processing evidence used a loopback transport relay;
-see [compatibility](docs/compatibility.md) for the exact tested scope.
+**Reolink:** automatic videos require capture/end metadata and valid device clock,
+timezone and DST settings. HA 2025.2.0's tested five-part FILE sources are blocked
+for automatic recording input. HA 2026.10.1's seven-part sources work when clock
+validation succeeds. General integration support on HA 2025.2.0 remains available.
+Ambiguous DST times are skipped rather than guessed.
 
-## Set up a camera or doorbell
+Activation admits at most one newest completed recording, then new captures only,
+after a 30-second stability observation. Reconnection is not archive backfill.
+Use one delivery route per physical camera. See [recorded video input](docs/recorded-video-input.md).
 
-1. Use the Desktop camera wizard to select the existing HA camera and media source.
-   Desktop keeps the HA credentials needed to retrieve media; HACS does not copy them.
-2. In the Cam-Wise integration, open **Configure** and review the suggested entities,
-   or choose them manually. Recommendations are suggestions, not device verification.
-3. Use one event-delivery route for the camera. Before enabling HACS events, explicitly
-   pause the competing legacy route or automation. Keep the existing camera profile.
-   Current Desktop route switches apply globally, so check other cameras before pausing.
-4. Trigger one test event and check the result in Desktop Review.
+## Status and recovery
 
-A recording-capable configuration downloads a video when suitable media is available.
-A snapshot configuration retrieves a still image through HA. The camera's actual
-capabilities and Desktop profile determine the route; HACS does not turn snapshots
-into video recordings. A received event does not guarantee a completed Review item.
+Status, Review queue and Attention required entities report Desktop state.
+Keep existing entry IDs, camera mappings and settings on upgrade. Legacy unpaired
+entries need explicit **Reconfigure** and pairing approval; they are not silently
+moved. Back up HA before upgrading. Reapprove revoked pairings through HA's
+reauthentication flow; retain the entry instead of recreating it for reconnects.
+Removing HA entries does not delete Desktop datasets, models or Review history.
 
-## Status entities
+## Support and licence
 
-| Entity | Purpose |
-| --- | --- |
-| Status | Current Cam-Wise processing status |
-| Review queue | Number of items waiting for review |
-| Attention required | Whether Cam-Wise reports that attention is needed |
-
-## Limitations and troubleshooting
-
-- **Old or offline installation:** HA keeps its saved entry and retries. Start the
-  intended Desktop instance. For a changed address, use the integration menu's
-  **Reconfigure** action; it rejects a different installation ID. Do not point a
-  WorkTest entry at a different normal installation.
-- **Remove a test link:** deliberately delete that HA integration entry. This does
-  not delete Desktop datasets, camera profiles or Review history.
-- **No discovery:** multicast may be blocked. Use manual setup on the trusted network.
-  Discovery can update an existing installation's address after validating its ID;
-  it is not authenticated identity proof under API 1.
-- **No Review result:** check Desktop account linking, automatic processing, camera
-  configuration and media availability. `accepted` means intake, not completion.
-- **Restarts and duplicates:** pending event waits/retries are lost on HA restart or
-  reload. Deduplication is bounded; delivery is not durable exactly once. Matching an
-  event to a later recording can be heuristic.
-
-See [troubleshooting](docs/troubleshooting.md), [compatibility](docs/compatibility.md)
-and [event reliability](docs/event-reliability.md) for detailed evidence and limits.
-
-## Support, contributions and licence
-
-Report issues through [GitHub Issues](https://github.com/Cam-Wise/cam-wise-home-assistant/issues).
-Do not include credentials, camera media or unreviewed logs. For security reports,
-use GitHub private vulnerability reporting or support@cam-wise.com; see
-[Security](SECURITY.md).
-
-Contributions are welcome through pull requests; see [Contributing](CONTRIBUTING.md).
-The integration source is MIT licensed. Desktop and brand terms are separate;
-see [licensing](docs/licensing.md) and [LICENSE](LICENSE).
-
-
-### Trying the local pairing candidate
-
-The `0.1.1b0` source candidate is for manual installation in a separate disposable
-HA 2026.10.1 instance with the matching local Desktop test build. It is not a
-published HACS release. Do not replace a working HA installation for this test.
-In Desktop's Home Assistant settings, review the trusted-network warning and
-choose Connect. Add Cam-Wise in HA, confirm discovery (or use the displayed manual
-address), compare the code and approve in Desktop, then submit the HA form.
-Select the camera from Available HA cameras in Desktop. This uses the existing
-camera-profile creation rules and explicitly selects HACS as its event route.
-An otherwise blank HA mapping adopts that choice on the next poll; existing
-nonempty mappings remain unchanged. The existing wizard remains available.
-A Desktop release predating this candidate does not contain these controls.
-
-### Existing recorded video input (local candidate)
-
-See [recorded video input](docs/recorded-video-input.md) for the five source
-adapters, explicit per-camera authorization and enablement, separate camera
-ownership, and current validation limits. This is not a published HACS release.
+Use [GitHub Issues](https://github.com/Cam-Wise/cam-wise-home-assistant/issues).
+Do not post credentials, media or unreviewed logs. See [troubleshooting](docs/troubleshooting.md),
+[security](SECURITY.md) and [contributing](CONTRIBUTING.md). Integration software is
+MIT licensed; Desktop and brand terms are separate: [LICENSE](LICENSE), [licensing](docs/licensing.md).

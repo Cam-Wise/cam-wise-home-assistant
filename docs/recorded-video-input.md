@@ -1,7 +1,8 @@
-# Existing video recordings â€” local candidate
+# Existing video recordings
 
-This feature requires the matching unreleased Desktop recording candidate. It is
-not a published compatibility promise or a hardware-test result for all brands.
+Prepared integration v0.1.1 uses recording contract 2 with published Desktop
+0.1.24 beta. The integration release itself is not published yet. This is not
+a hardware-test result for all brands; see [compatibility](compatibility.md).
 
 1. Pair normally. Keep vendor accounts/credentials in their existing HA integration.
 2. In Cam-Wise's HA integration options, choose **Choose other entities**. Under

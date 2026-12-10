@@ -63,11 +63,13 @@ HTTP redirects are not followed. Non-2xx outcomes are unknown for event delivery
 never safe-not-sent evidence. Unexpected result labels are normalized before diagnostics.
 
 
-## Local pairing test candidate (0.1.1b0)
+## Paired integration (v0.1.1 preparation)
 
-This additive API 1 capability requires the matching local Desktop pairing test
-candidate, not an existing signed Desktop release. No public release/tag exists
-for this candidate. Existing API 1 entries remain compatible and keep their IDs.
+This additive API 1 capability is implemented by published Desktop 0.1.24 beta.
+The regular integration v0.1.1 is prepared but not published. Existing API 1
+entries keep their IDs; moving to the paired listener requires explicit
+Reconfigure and approval. Historical transport descriptions above apply to
+legacy unpaired entries, not the approved paired workflow described here.
 
 The separate HA-only HTTP endpoint advertises `pairing_required: true` in discovery.
 After Desktop explicitly enables access on the trusted home network, HA generates
