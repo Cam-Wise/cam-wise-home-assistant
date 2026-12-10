@@ -1,81 +1,60 @@
-# Installation and lifecycle
+# Installation and upgrades
 
-## Manual installation
+## HACS
 
-1. Obtain the standalone source package. No desktop source or private repository
-   is required. Copy only `custom_components/cam_wise/` to
-   `<HA config>/custom_components/cam_wise/` (avoid a nested `cam_wise/cam_wise`).
-2. Restart Home Assistant. Open Settings > Devices & services > Add integration >
-   Cam-Wise. Accept discovery or enter the desktop hostname/IP and API port.
-3. Enable desktop LAN access explicitly if needed. Restrict its TCP listener with
-   a firewall to the trusted HA host. `127.0.0.1` refers to HA's own host/container.
-4. Configure entity mappings through Configure. Review recommendations; they are
-   heuristics. Camera uses `camera.*`; motion and ding use `event.*` or
-   `binary_sensor.*`; recording uses `sensor.*`, `event.*` or `camera.*`.
-   Event roles must be distinct. Blank event mappings allow status-only use.
+Regular v0.1.1 is prepared but not published. Once published, add
+`https://github.com/Cam-Wise/cam-wise-home-assistant` as an Integration under
+HACS Custom repositories, select v0.1.1 and download it. Restart HA, then add
+Cam-Wise in Settings > Devices & services. Beta visibility is not needed.
+Default-catalogue inclusion is a separate approval. The historical v0.1.0-beta.1
+preview does not provide contract-2 recording input.
 
-The default desktop port is 8000. Development/test desktop runs use their explicitly
-configured isolated port, never an active installed desktop instance.
-Host input is a hostname/IP, optionally prefixed `http://`; supply port separately.
-HTTPS, credentials, paths and query strings are rejected. API 1 has no TLS support.
-Zeroconf `_camwise._tcp.local.` needs multicast UDP 5353 on the same network;
-manual configuration works across routed trusted networks with TCP access.
+HACS installs only `custom_components/cam_wise/` in HA's configuration directory.
+For manual installation, copy that directory from the chosen release, without
+nesting `cam_wise/cam_wise`, and restart HA. No private Desktop source is required.
 
-## HACS custom repository
+## Connect and authorize
 
-1. In HACS, open Custom repositories and add
-   `https://github.com/cam-wise/cam-wise-home-assistant` as type **Integration**.
-2. Once the regular release is published, select **v0.1.0** without enabling
-   beta/prerelease visibility. Download Cam-Wise; check that HACS records that tag
-   rather than `main`. Until then, v0.1.0 is not available as a release: do not
-   substitute a branch download as proof of regular-release installation.
-   The historical v0.1.0-beta.1 remains separately selectable with prerelease
-   visibility when needed.
-3. Restart HA, then add and configure Cam-Wise as described above.
+Use Desktop 0.1.24 beta for paired recording contract 2. Enable its HA connection
+on a trusted network, discover it in HA or enter the displayed address and paired
+port, compare the code, approve it in Desktop and complete the HA form. Discovery
+is optional. Do not guess the port or use HA's loopback address for another host.
 
-**PASS:** in fresh HA 2026.10.1, HACS 2.0.5 recognized this exact prerelease with
-beta visibility enabled and installed it under `<HA config>/custom_components/cam_wise`.
-Component bytes matched release commit `21516f8`; separate HA processes verified
-configuration, three entities, reload and removal. HACS was
-controlled through its real websocket handlers, not visual frontend clicks.
-This is custom-repository support, not official HACS default-list inclusion.
-Signed Windows Desktop 0.1.23 beta passed functional E2E through a loopback
-transport relay; direct LAN/mDNS and other Desktop versions remain unproven.
-See [compatibility](compatibility.md). Exact regular-tag install/discovery remains
-to be checked after the approved v0.1.0 release exists.
+Pairing tokens authorize this bounded integration, not the general Desktop API.
+They are saved in HA configuration: protect backups. HTTP is unencrypted; restrict
+firewall access to trusted peers. No internet/guest network access.
 
-## Reload, restart, update, reconfigure
+Choose cameras under Configure > Choose other entities > Cameras for recorded
+videos. Ring needs Live view and Last recording authorization together. Review
+Desktop's metadata check before enabling input. Reolink needs supported FILE
+metadata and a valid device clock; see [README](../README.md).
 
-Reload from the integration menu; options changes reload automatically. Pending
-events/retries and recent-ID memory are discarded. The current recording ID at
-setup is a baseline and is not replayed. Restart HA after replacing integration
-files. For a new host/port, use Reconfigure; a different device ID is rejected.
-Back up HA configuration before updates and retain the previous component folder
-for rollback. HACS refresh and redownload of the same branch passed; a real
-version-to-version upgrade and rollback are not yet tested. Follow the
-[post-release update plan](publication-plan.md#hacs-update-test-after-the-first-release).
+## Upgrade from the developer preview
 
-## Remove
+1. Back up HA configuration including `.storage`, and retain the prior component.
+2. Pause automatic input in Desktop before replacing integration files.
+3. Select the approved regular version in HACS, download and restart HA.
+4. Keep the existing entry: its unique ID, entity IDs, mappings and options should
+   remain. Do not remove/recreate the entry as part of the update.
+5. Legacy unpaired entries need explicit Reconfigure and Desktop approval before
+   using the paired listener. Updating code alone does not grant recording access.
+6. Confirm contract 2 on both peers, permissions and status before resuming input.
+   An older/incompatible peer blocks video input.
 
-Delete the integration entry first. Polling and listeners stop after successful
-unload. Remove the component through HACS or delete only its installed component
-folder and restart HA. Desktop review history and desktop credentials are unchanged.
+Actual HACS selection of the unpublished tag and a genuine released-version upgrade
+remain post-release checks. Local source/lifecycle checks are separate evidence;
+see [compatibility](compatibility.md).
 
-## Verification checklist
+## Reload, recovery and removal
 
-In a disposable HA configuration, verify startup, manual setup, all three entities,
-Configure, reconfigure, reload, process restart, offline/reconnect, diagnostics,
-entry deletion and component removal. Use a synthetic API for contributor checks;
-real desktop/media and HACS install/update checks must be recorded separately.
+Reload preserves saved entry data/options and entity IDs. Runtime waits are not
+durable across reload; accepted intake is not proof of completed processing.
+For changed addresses use Reconfigure; a different Desktop ID is rejected.
+For revoked credentials use reauthentication and explicit approval.
 
-## Desktop processing prerequisite
+For rollback, pause input and restore the backed-up component and HA configuration
+together, then restart. Rolling both peers back to pre-contract 2 is not a proven
+safe automatic-recording recovery. Do not delete mappings or Desktop data.
 
-The desktop must be normally coupled to its account and automatic processing must
-be enabled. Configuration/status availability alone does not establish permission
-to process recordings. A fresh unlinked source desktop was observed returning
-`accepted: false`, `processing_status: paused`, `automatic_processing_disabled`.
-Do not bypass account gates or expect rejected recordings to replay after coupling.
-`accepted` is not `processed`; confirm processing separately in Desktop/Review.
-Use only a trusted LAN: API 1 has no authentication or encryption. A manual
-[Windows test plan](windows-test-plan.md) is available for reproduction; the exact
-signed 0.1.23 functional result and its limits are recorded in compatibility.
+To remove, delete the HA entry, remove the component through HACS and restart HA.
+Desktop account/camera data, datasets, models and Review are separate.
